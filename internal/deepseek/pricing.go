@@ -72,6 +72,37 @@ var RepriceAt = time.Date(2026, time.August, 16, 16, 0, 0, 0, time.UTC)
 // 2026-08-17 or Saturday 2026-08-22 really did bill peak.
 var WeekendOffPeakAt = time.Date(2026, time.August, 22, 16, 0, 0, 0, time.UTC)
 
+// Holidays are the Chinese public holidays that bill off-peak all day, as
+// first and last Beijing dates. The pricing page has said so since some
+// day between 2026-09-18 and 2026-09-29, when our docs mirror fetched it
+// without and then with the words "Monday through Friday, excluding
+// Chinese public holidays". National Day 2026 is the first one after that,
+// so the table needs no start instant of its own.
+//
+// The dates are the State Council's yearly notice, days off in lieu
+// included; DeepSeek names no calendar, and that is the reading of
+// "public holidays" its readers in China would take. The working weekends
+// the notice adds stay off-peak, because peak is Monday to Friday.
+//
+//	2026: https://www.gov.cn/zhengce/content/202511/content_7047090.htm
+//	2027: https://www.gov.cn/zhengce/content/202611/content_7085101.htm
+//
+// The next year's notice comes out each November. Past HolidaysThrough a
+// holiday prices as an ordinary weekday, so an estimate can only be high.
+var Holidays = [][2]string{
+	{"2026-10-01", "2026-10-07"}, // National Day
+	{"2027-01-01", "2027-01-03"}, // New Year
+	{"2027-02-05", "2027-02-13"}, // Spring Festival
+	{"2027-04-03", "2027-04-05"}, // Qingming
+	{"2027-05-01", "2027-05-05"}, // Labour Day
+	{"2027-06-09", "2027-06-09"}, // Dragon Boat
+	{"2027-09-15", "2027-09-15"}, // Mid-Autumn
+	{"2027-10-01", "2027-10-07"}, // National Day
+}
+
+// HolidaysThrough is the last Beijing date the table above speaks for.
+const HolidaysThrough = "2027-12-31"
+
 // V41At is when the Flash card dropped with the DeepSeek-V4.1-Flash
 // release. Pro's card did not move. The changelog dates the release and
 // the pricing page carries no instant, but DeepSeek's release note does:
@@ -158,7 +189,8 @@ type Window struct{ Start, End int }
 
 // PeakWindows are the peak hours from RepriceAt on: 01:00-04:00 and
 // 06:00-10:00 UTC (09:00-12:00 and 14:00-18:00 Beijing). Daily until
-// WeekendOffPeakAt, weekdays only after it — see isBeijingWeekend.
+// WeekendOffPeakAt, weekdays only after it — see isBeijingWeekend — and
+// never on one of the Holidays.
 var PeakWindows = []Window{{Start: 1 * 60, End: 4 * 60}, {Start: 6 * 60, End: 10 * 60}}
 
 // Period names the pricing period one instant falls in.
@@ -184,6 +216,9 @@ func inPeak(t time.Time) bool {
 	if !t.Before(WeekendOffPeakAt) && isBeijingWeekend(t) {
 		return false
 	}
+	if isBeijingHoliday(t) {
+		return false
+	}
 	u := t.UTC()
 	m := u.Hour()*60 + u.Minute()
 	for _, w := range PeakWindows {
@@ -206,6 +241,18 @@ func isBeijingWeekend(t time.Time) bool {
 	return false
 }
 
+// isBeijingHoliday reports whether an instant falls on a Chinese public
+// holiday, by the date in Beijing.
+func isBeijingHoliday(t time.Time) bool {
+	day := t.In(beijing).Format(time.DateOnly)
+	for _, h := range Holidays {
+		if day >= h[0] && day <= h[1] {
+			return true
+		}
+	}
+	return false
+}
+
 // NextChange is the next instant after t at which the price of a call
 // changes: the repricing instant while the flat card is in force, then
 // the nearest peak-window boundary or card change.
@@ -214,15 +261,16 @@ func NextChange(t time.Time) time.Time {
 		return RepriceAt
 	}
 	// Every boundary this schedule has — a window edge, the weekend
-	// turnover at 16:00 UTC, and the policy start dates — lands on a UTC
-	// hour, so walking hours finds the next change exactly. Scanning a
-	// week of them covers the longest run of one period, Friday 10:00
-	// UTC to Monday 01:00 UTC, with room to spare. A new card is a change
-	// even when the period's label is not.
+	// or holiday turnover at 16:00 UTC, and the policy start dates — lands
+	// on a UTC hour, so walking hours finds the next change exactly. Two
+	// weeks of them cover the longest run of one period, Spring Festival:
+	// in 2027 off-peak holds from Thursday 4 February 10:00 UTC to Monday
+	// 15 February 01:00 UTC. A new card is a change even when the period's
+	// label is not.
 	u := t.UTC()
 	here, since := PeriodAt(u).Label, CardSince(u)
 	at := u.Truncate(time.Hour).Add(time.Hour)
-	for i := 0; i < 8*24; i++ {
+	for i := 0; i < 14*24; i++ {
 		if PeriodAt(at).Label != here || !CardSince(at).Equal(since) {
 			return at
 		}

@@ -89,3 +89,26 @@ func TestV41CutFlashAndLeftPro(t *testing.T) {
 		t.Errorf("admitted before the cut the reservation %v is under the post-cut %v", est, after)
 	}
 }
+
+func TestHolidaysAreOffPeak(t *testing.T) {
+	// `make price-check` compares this table with the CLI's; this pins
+	// that the meter reads it.
+	cases := []struct {
+		at   time.Time
+		peak bool
+		why  string
+	}{
+		{time.Date(2026, 12, 31, 2, 0, 0, 0, time.UTC), true, "Thursday, New Year's Eve"},
+		{time.Date(2027, 1, 1, 2, 0, 0, 0, time.UTC), false, "Friday, New Year's Day"},
+		{time.Date(2027, 1, 4, 2, 0, 0, 0, time.UTC), true, "Monday after it"},
+		{time.Date(2027, 2, 10, 2, 0, 0, 0, time.UTC), false, "Wednesday of Spring Festival"},
+	}
+	for _, c := range cases {
+		if got := inPeak(c.at); got != c.peak {
+			t.Errorf("%s (%v): inPeak = %v, want %v", c.why, c.at, got, c.peak)
+		}
+	}
+	if !isBeijingHoliday(time.Date(2026, 12, 31, 16, 0, 0, 0, time.UTC)) {
+		t.Error("31 December 16:00 UTC is already New Year's Day in Beijing")
+	}
+}

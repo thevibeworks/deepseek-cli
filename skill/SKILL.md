@@ -133,7 +133,8 @@ stable part of a prompt first — same system prompt, same files, in the
 same order across calls. `deepseek usage` reports what the cache saved.
 
 Since 2026-08-16 the rate card is time-of-day: peak hours 01:00–04:00
-and 06:00–10:00 UTC, Monday to Friday, bill at twice the off-peak rate. `deepseek pricing`
+and 06:00–10:00 UTC, Monday to Friday except Chinese public holidays,
+bill at twice the off-peak rate. `deepseek pricing`
 names the period in force right now, offline. Batch work that can wait
 should run off-peak; never quote a price without naming the period.
 

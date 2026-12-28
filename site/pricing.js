@@ -21,6 +21,9 @@
 // off-peak row answers all day. The weekday is read on the vendor's
 // clock because that is how the rule is published, which also means the
 // weekend turns over at 16:00 UTC rather than at midnight UTC.
+//
+// `except` works the same way for Chinese public holidays: [first, last]
+// Beijing dates on which the row does not apply.
 (function (global) {
   'use strict';
 
@@ -41,8 +44,15 @@
   // without `days` applies on every day, which is what every pre-weekend
   // era row is.
   function onDay(row, date) {
+    var beijing = new Date(date.getTime() + BEIJING_OFFSET_MS);
+    if (row.except) {
+      var day = beijing.toISOString().slice(0, 10);
+      for (var h = 0; h < row.except.length; h++) {
+        if (day >= row.except[h][0] && day <= row.except[h][1]) return false;
+      }
+    }
     if (!row.days) return true;
-    var weekday = new Date(date.getTime() + BEIJING_OFFSET_MS).getUTCDay();
+    var weekday = beijing.getUTCDay();
     for (var i = 0; i < row.days.length; i++) {
       if (row.days[i] === weekday) return true;
     }
@@ -97,15 +107,14 @@
   // The next instant the answer above changes.
   //
   // Every boundary this schedule has lands on a window edge, an era's
-  // effective instant, or the 16:00 UTC weekend turnover -- so the change
+  // effective instant, or the 16:00 UTC day turnover -- so the change
   // is found by walking the candidate instants in order and returning the
   // first whose period differs from the one running now.
   //
-  // The search runs over eight days rather than two because peak is no
-  // longer daily: from Friday 10:00 UTC the next peak is Monday 01:00
-  // UTC, 63 hours away, and a two-day horizon would have missed it and
-  // reported no change at all. Null only for a schedule that never
-  // changes.
+  // The search runs over fourteen days because peak is not daily: a
+  // weekend is 63 hours without one, and Spring Festival 2027 is ten days
+  // and fifteen hours. A shorter horizon would miss the next peak and
+  // report no change at all. Null only for a schedule that never changes.
   function nextChange(schedule, date) {
     var t = date.getTime();
     var here = periodFor(schedule, date);
@@ -123,12 +132,12 @@
     }
     var midnight = Date.UTC(
       date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-    for (var d = 0; d <= 8; d++) {
+    for (var d = 0; d <= 14; d++) {
       for (var k = 0; k < bounds.length; k++) {
         var at = midnight + d * 86400000 + bounds[k] * 60000;
         if (at > t) candidates.push(at);
       }
-      // The weekend turns over at 16:00 UTC, which is not a window edge.
+      // The Beijing day turns over at 16:00 UTC, which is not a window edge.
       var turn = midnight + d * 86400000 + 16 * 3600000;
       if (turn > t) candidates.push(turn);
     }

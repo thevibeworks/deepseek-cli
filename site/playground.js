@@ -35,20 +35,38 @@
   // this page prices calls as they happen and keeps no history.
   //
   // The card is time-of-day: 01:00-04:00 and 06:00-10:00 UTC, Monday to
-  // Friday, bill at twice these rates, and a Beijing Saturday or Sunday
-  // is off-peak all day. A cost estimate that ignored the clock would be
+  // Friday, bill at twice these rates, and a Beijing Saturday, Sunday or
+  // public holiday is off-peak all day. A cost estimate that ignored the clock would be
   // half the truth for seven hours a weekday, so this reads it, exactly
   // as the CLI does.
   var RATES = { cacheHit: 0.003, cacheMiss: 0.15, output: 0.6 };
   var PEAK_WINDOWS = [[60, 240], [360, 600]];
   var PEAK_MULTIPLIER = 2;
   var BEIJING_OFFSET_MS = 8 * 3600000;
+  // First and last Beijing dates, copied from internal/deepseek/pricing.go,
+  // where the sources are; playground_card_test.go keeps the two the same.
+  var HOLIDAYS = [
+    ['2026-10-01', '2026-10-07'],
+    ['2027-01-01', '2027-01-03'],
+    ['2027-02-05', '2027-02-13'],
+    ['2027-04-03', '2027-04-05'],
+    ['2027-05-01', '2027-05-05'],
+    ['2027-06-09', '2027-06-09'],
+    ['2027-09-15', '2027-09-15'],
+    ['2027-10-01', '2027-10-07'],
+  ];
 
   function peakMultiplier(now) {
-    // The weekend is read on the vendor's clock, so it starts at 16:00
-    // UTC on Friday. Beijing is UTC+8 with no daylight saving.
-    var weekday = new Date(now.getTime() + BEIJING_OFFSET_MS).getUTCDay();
+    // The day is read on the vendor's clock, so a weekend or a holiday
+    // starts at 16:00 UTC the day before. Beijing is UTC+8 with no
+    // daylight saving.
+    var beijing = new Date(now.getTime() + BEIJING_OFFSET_MS);
+    var weekday = beijing.getUTCDay();
     if (weekday === 0 || weekday === 6) return 1;
+    var day = beijing.toISOString().slice(0, 10);
+    for (var h = 0; h < HOLIDAYS.length; h++) {
+      if (day >= HOLIDAYS[h][0] && day <= HOLIDAYS[h][1]) return 1;
+    }
     var m = now.getUTCHours() * 60 + now.getUTCMinutes();
     for (var i = 0; i < PEAK_WINDOWS.length; i++) {
       if (m >= PEAK_WINDOWS[i][0] && m < PEAK_WINDOWS[i][1]) return PEAK_MULTIPLIER;

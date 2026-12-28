@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeepSeek API pricing: the schedule, the peak hours, and the period right now</title>
-<meta name="description" content="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends off-peak all day since 2026-08-22. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.">
-<meta name="keywords" content="deepseek pricing, deepseek api pricing, deepseek price increase 2026, deepseek repricing, deepseek peak hours, deepseek off-peak pricing, deepseek peak off-peak billing, deepseek api cost, deepseek v4 flash price, deepseek v4 pro price, deepseek pricing 2026-08-16, deepseek new rate card, deepseek token price, deepseek weekend off-peak, deepseek peak weekdays only, deepseek v4 flash vision exp price, deepseek flash price, deepseek v4.1 flash price, deepseek price cut 2026-09-10">
+<meta name="description" content="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends and Chinese public holidays off-peak all day. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.">
+<meta name="keywords" content="deepseek pricing, deepseek api pricing, deepseek price increase 2026, deepseek repricing, deepseek peak hours, deepseek off-peak pricing, deepseek peak off-peak billing, deepseek api cost, deepseek v4 flash price, deepseek v4 pro price, deepseek pricing 2026-08-16, deepseek new rate card, deepseek token price, deepseek weekend off-peak, deepseek peak weekdays only, deepseek holiday pricing, deepseek chinese public holidays off-peak, deepseek v4 flash vision exp price, deepseek flash price, deepseek v4.1 flash price, deepseek price cut 2026-09-10">
 <meta name="author" content="thevibeworks">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="deepseek-cli">
 <meta property="og:title" content="DeepSeek API pricing: the schedule, the peak hours, and the period right now">
-<meta property="og:description" content="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends off-peak all day since 2026-08-22. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.">
+<meta property="og:description" content="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends and Chinese public holidays off-peak all day. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.">
 <meta property="og:url" content="https://thevibeworks.github.io/deepseek-cli/pricing/">
 <meta property="og:image" content="https://thevibeworks.github.io/deepseek-cli/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="deepseek-cli: the whole DeepSeek API from the terminal">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DeepSeek API pricing: the schedule, the peak hours, and the period right now">
-<meta name="twitter:description" content="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends off-peak all day since 2026-08-22. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.">
+<meta name="twitter:description" content="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends and Chinese public holidays off-peak all day. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.">
 <meta name="twitter:image" content="https://thevibeworks.github.io/deepseek-cli/og.png">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the DeepSeek API cost right now?","acceptedAnswer":{"@type":"Answer","text":"It depends on the hour and the day. Per 1M tokens (cache hit / cache miss / output): deepseek-flash is $0.003 / $0.15 / $0.60 off-peak and $0.006 / $0.30 / $1.20 peak; deepseek-v4-pro is $0.022 / $0.66 / $1.98 off-peak and $0.044 / $1.32 / $3.96 peak. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday; every other hour, and the whole weekend, is off-peak at half the peak rate. The retired names deepseek-v4-flash and deepseek-v4-flash-vision-exp are served by V4.1 Flash and bill at the deepseek-flash rates."}},{"@type":"Question","name":"What are DeepSeek's peak hours?","acceptedAnswer":{"@type":"Answer","text":"01:00-04:00 and 06:00-10:00 UTC, Monday to Friday. The boundaries are defined in UTC; in Beijing time (UTC+8) they read 09:00-12:00 and 14:00-18:00. Every other hour is off-peak, at half the peak rate. Since 16:00 UTC on 2026-08-22 weekends bill off-peak all day, on the Beijing calendar, so the weekend starts at 16:00 UTC on Friday and peak is 35 hours a week rather than 49."}},{"@type":"Question","name":"When did DeepSeek's peak/off-peak pricing start?","acceptedAnswer":{"@type":"Answer","text":"At 16:00 UTC on August 16, 2026, which is midnight in Beijing. Before that instant every hour billed at the flat card published 2026-08-02; from it, DeepSeek bills peak/off-peak on a new, higher card."}},{"@type":"Question","name":"How much did DeepSeek raise its API prices?","acceptedAnswer":{"@type":"Answer","text":"Against the flat card it replaced, deepseek-v4-pro peak is 3x on cache-miss input ($0.435 to $1.32 per 1M), 4.6x on output ($0.87 to $3.96) and 12x on cache-hit input ($0.003625 to $0.044). Off-peak is half of each of those, so the smallest increase at any hour is still 1.5x on cache-miss input. The rise is steepest where the old card was cheapest."}},{"@type":"Question","name":"Did DeepSeek cut prices with V4.1 Flash?","acceptedAnswer":{"@type":"Answer","text":"Yes, on Flash only. From the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M tokens off-peak (cache hit / cache miss / output), down from $0.007 / $0.22 / $0.66 for deepseek-v4-flash: 57% less on cached input, 32% on uncached input, 9% on output. Peak is still double. deepseek-v4-pro did not change. DeepSeek published the date but no time; the deepseek CLI switches cards at 11:00 UTC that day, an inferred instant."}},{"@type":"Question","name":"Is DeepSeek's off-peak price the same as the old price?","acceptedAnswer":{"@type":"Answer","text":"No. Off-peak is half of peak, but on a higher base than the flat card of 2026-08-02. Even after the V4.1 Flash cut, a flash cache-miss input token costs $0.15 per 1M off-peak against the flat card's $0.14, and output $0.60 against $0.28: the cheapest hour still costs more than any hour did before the switch."}},{"@type":"Question","name":"How do I check the current DeepSeek billing period from the terminal?","acceptedAnswer":{"@type":"Answer","text":"Run `deepseek pricing`. It prints the period in effect (flat, off-peak or peak) with your local, UTC and Beijing time, when the period next changes, and both rate cards, all computed locally from the same schedule the CLI's cost estimates use. `deepseek pricing --json` emits the same as JSON."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the DeepSeek API cost right now?","acceptedAnswer":{"@type":"Answer","text":"It depends on the hour and the day. Per 1M tokens (cache hit / cache miss / output): deepseek-flash is $0.003 / $0.15 / $0.60 off-peak and $0.006 / $0.30 / $1.20 peak; deepseek-v4-pro is $0.022 / $0.66 / $1.98 off-peak and $0.044 / $1.32 / $3.96 peak. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday; every other hour, the whole weekend and every Chinese public holiday are off-peak at half the peak rate. The retired names deepseek-v4-flash and deepseek-v4-flash-vision-exp are served by V4.1 Flash and bill at the deepseek-flash rates."}},{"@type":"Question","name":"What are DeepSeek's peak hours?","acceptedAnswer":{"@type":"Answer","text":"01:00-04:00 and 06:00-10:00 UTC, Monday to Friday. The boundaries are defined in UTC; in Beijing time (UTC+8) they read 09:00-12:00 and 14:00-18:00. Every other hour is off-peak, at half the peak rate. Since 16:00 UTC on 2026-08-22 weekends bill off-peak all day, on the Beijing calendar, so the weekend starts at 16:00 UTC on Friday and peak is 35 hours a week rather than 49. Chinese public holidays are off-peak all day too."}},{"@type":"Question","name":"Is the DeepSeek API cheaper on Chinese public holidays?","acceptedAnswer":{"@type":"Answer","text":"Yes. A weekday that is a public holiday in China bills off-peak for all 24 hours of the Beijing date, which starts at 16:00 UTC the day before. DeepSeek added this to the pricing page footnote in September 2026. In 2027 that covers 18 weekdays, from New Year's Day to National Day; the longest stretch is Spring Festival, off-peak from 10:00 UTC on 4 February to 01:00 UTC on 15 February."}},{"@type":"Question","name":"When did DeepSeek's peak/off-peak pricing start?","acceptedAnswer":{"@type":"Answer","text":"At 16:00 UTC on August 16, 2026, which is midnight in Beijing. Before that instant every hour billed at the flat card published 2026-08-02; from it, DeepSeek bills peak/off-peak on a new, higher card."}},{"@type":"Question","name":"How much did DeepSeek raise its API prices?","acceptedAnswer":{"@type":"Answer","text":"Against the flat card it replaced, deepseek-v4-pro peak is 3x on cache-miss input ($0.435 to $1.32 per 1M), 4.6x on output ($0.87 to $3.96) and 12x on cache-hit input ($0.003625 to $0.044). Off-peak is half of each of those, so the smallest increase at any hour is still 1.5x on cache-miss input. The rise is steepest where the old card was cheapest."}},{"@type":"Question","name":"Did DeepSeek cut prices with V4.1 Flash?","acceptedAnswer":{"@type":"Answer","text":"Yes, on Flash only. From the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M tokens off-peak (cache hit / cache miss / output), down from $0.007 / $0.22 / $0.66 for deepseek-v4-flash: 57% less on cached input, 32% on uncached input, 9% on output. Peak is still double. deepseek-v4-pro did not change. DeepSeek published the date but no time; the deepseek CLI switches cards at 11:00 UTC that day, an inferred instant."}},{"@type":"Question","name":"Is DeepSeek's off-peak price the same as the old price?","acceptedAnswer":{"@type":"Answer","text":"No. Off-peak is half of peak, but on a higher base than the flat card of 2026-08-02. Even after the V4.1 Flash cut, a flash cache-miss input token costs $0.15 per 1M off-peak against the flat card's $0.14, and output $0.60 against $0.28: the cheapest hour still costs more than any hour did before the switch."}},{"@type":"Question","name":"How do I check the current DeepSeek billing period from the terminal?","acceptedAnswer":{"@type":"Answer","text":"Run `deepseek pricing`. It prints the period in effect (flat, off-peak or peak) with your local, UTC and Beijing time, when the period next changes, and both rate cards, all computed locally from the same schedule the CLI's cost estimates use. `deepseek pricing --json` emits the same as JSON."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"deepseek-cli","item":"https://thevibeworks.github.io/deepseek-cli/"},{"@type":"ListItem","position":2,"name":"pricing","item":"https://thevibeworks.github.io/deepseek-cli/pricing/"}]}
@@ -65,7 +65,7 @@
       <a href="../agents/">agents</a>
       <a href="../playground/">playground</a>
         <a href="https://github.com/thevibeworks/deepseek-cli">github&nbsp;&#8599;</a>
-        <a href="https://github.com/thevibeworks/deepseek-cli/releases">v0.5.0</a>
+        <a href="https://github.com/thevibeworks/deepseek-cli/releases">v0.6.0</a>
       </nav>
       <button class="themetoggle" id="theme-toggle" type="button" hidden
               aria-label="Theme: auto. Click to change.">theme:&nbsp;<span class="val">auto</span></button>
@@ -87,7 +87,7 @@ never disagree.</p>
 <h2 id="now">Right now</h2>
 <div class="note" id="price-now">
 <span class="tag">your clock decides</span>
-<p id="price-now-line"><strong>Time-of-day billing is live.</strong> Peak hours are 01:00&ndash;04:00 and 06:00&ndash;10:00 UTC, Monday to Friday, at twice the off-peak rate; every other hour, and the whole weekend, is off-peak. With JavaScript on, this strip reads your clock and names the period you are in right now.</p>
+<p id="price-now-line"><strong>Time-of-day billing is live.</strong> Peak hours are 01:00&ndash;04:00 and 06:00&ndash;10:00 UTC, Monday to Friday, at twice the off-peak rate; every other hour, the whole weekend and every Chinese public holiday are off-peak. With JavaScript on, this strip reads your clock and names the period you are in right now.</p>
 </div>
 
 <h2 id="schedule">The schedule</h2>
@@ -104,8 +104,8 @@ estimates and <code>ds pricing</code> all read the same rows.</p>
 <tr><td>peak</td><td>01:00&ndash;04:00 UTC</td><td>every day</td><td class="num">2&times;</td><td>2026-08-16 16:00 UTC</td></tr>
 <tr><td>peak</td><td>06:00&ndash;10:00 UTC</td><td>every day</td><td class="num">2&times;</td><td>2026-08-16 16:00 UTC</td></tr>
 <tr><td>off-peak</td><td>all other hours</td><td>every day</td><td class="num">1&times;</td><td>2026-08-22 16:00 UTC</td></tr>
-<tr><td>peak</td><td>01:00&ndash;04:00 UTC</td><td>Mon&ndash;Fri</td><td class="num">2&times;</td><td>2026-08-22 16:00 UTC</td></tr>
-<tr><td>peak</td><td>06:00&ndash;10:00 UTC</td><td>Mon&ndash;Fri</td><td class="num">2&times;</td><td>2026-08-22 16:00 UTC</td></tr>
+<tr><td>peak</td><td>01:00&ndash;04:00 UTC</td><td>Mon&ndash;Fri, except Chinese public holidays</td><td class="num">2&times;</td><td>2026-08-22 16:00 UTC</td></tr>
+<tr><td>peak</td><td>06:00&ndash;10:00 UTC</td><td>Mon&ndash;Fri, except Chinese public holidays</td><td class="num">2&times;</td><td>2026-08-22 16:00 UTC</td></tr>
 </tbody>
 </table>
 </div>
@@ -124,6 +124,25 @@ carries only the settled rule. It survives
 <a href="https://web.archive.org/web/20260822141620/https://api-docs.deepseek.com/quick_start/pricing/">in
 the Internet Archive</a>. If you are holding batch work for a cheap hour,
 hold it for Saturday instead.</p>
+<p id="holidays"><strong>Chinese public holidays bill off-peak all day
+too.</strong> They follow the Beijing date, like weekends. DeepSeek names no
+calendar; the strip and the CLI use the State Council's notice for
+<a href="https://www.gov.cn/zhengce/content/202611/content_7085101.htm">2027</a>,
+days off in lieu included:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Holiday</th><th>Off-peak all day, Beijing dates</th></tr></thead>
+<tbody>
+<tr><td>New Year</td><td>2027-01-01 to 2027-01-03</td></tr>
+<tr><td>Spring Festival</td><td>2027-02-05 to 2027-02-13</td></tr>
+<tr><td>Qingming</td><td>2027-04-03 to 2027-04-05</td></tr>
+<tr><td>Labour Day</td><td>2027-05-01 to 2027-05-05</td></tr>
+<tr><td>Dragon Boat</td><td>2027-06-09</td></tr>
+<tr><td>Mid-Autumn</td><td>2027-09-15</td></tr>
+<tr><td>National Day</td><td>2027-10-01 to 2027-10-07</td></tr>
+</tbody>
+</table>
+</div>
 
 <h2 id="after">The card</h2>
 <p>USD per 1M tokens, in force since the V4.1 Flash release of 2026-09-10.
@@ -212,7 +231,7 @@ to pro, made off-peak on 2026-08-17, settled at <strong>0.84 CNY</strong>
 flat card would have made it 3.0. The page and the billing system agree.
 The V4.1 Flash card has not been checked against a bill yet.</p>
 
-<script id="price-schedule" type="application/json">[{"label":"flat","start":null,"end":null,"multiplier":1.0,"effective":"2026-08-02T00:00:00Z"},{"label":"off-peak","start":null,"end":null,"multiplier":1.0,"effective":"2026-08-16T16:00:00Z"},{"label":"peak","start":60,"end":240,"multiplier":2.0,"effective":"2026-08-16T16:00:00Z"},{"label":"peak","start":360,"end":600,"multiplier":2.0,"effective":"2026-08-16T16:00:00Z"},{"label":"off-peak","start":null,"end":null,"multiplier":1.0,"effective":"2026-08-22T16:00:00Z"},{"label":"peak","start":60,"end":240,"multiplier":2.0,"days":[1,2,3,4,5],"effective":"2026-08-22T16:00:00Z"},{"label":"peak","start":360,"end":600,"multiplier":2.0,"days":[1,2,3,4,5],"effective":"2026-08-22T16:00:00Z"}]</script>
+<script id="price-schedule" type="application/json">[{"label":"flat","start":null,"end":null,"multiplier":1.0,"effective":"2026-08-02T00:00:00Z"},{"label":"off-peak","start":null,"end":null,"multiplier":1.0,"effective":"2026-08-16T16:00:00Z"},{"label":"peak","start":60,"end":240,"multiplier":2.0,"effective":"2026-08-16T16:00:00Z"},{"label":"peak","start":360,"end":600,"multiplier":2.0,"effective":"2026-08-16T16:00:00Z"},{"label":"off-peak","start":null,"end":null,"multiplier":1.0,"effective":"2026-08-22T16:00:00Z"},{"label":"peak","start":60,"end":240,"multiplier":2.0,"days":[1,2,3,4,5],"except":[["2026-10-01","2026-10-07"],["2027-01-01","2027-01-03"],["2027-02-05","2027-02-13"],["2027-04-03","2027-04-05"],["2027-05-01","2027-05-05"],["2027-06-09","2027-06-09"],["2027-09-15","2027-09-15"],["2027-10-01","2027-10-07"]],"effective":"2026-08-22T16:00:00Z"},{"label":"peak","start":360,"end":600,"multiplier":2.0,"days":[1,2,3,4,5],"except":[["2026-10-01","2026-10-07"],["2027-01-01","2027-01-03"],["2027-02-05","2027-02-13"],["2027-04-03","2027-04-05"],["2027-05-01","2027-05-05"],["2027-06-09","2027-06-09"],["2027-09-15","2027-09-15"],["2027-10-01","2027-10-07"]],"effective":"2026-08-22T16:00:00Z"}]</script>
 <nav class="pager" aria-label="Pagination">
 <a href="../cost/"><span class="lbl">&larr; previous</span>cost</a>
 <a href="../bench/" style="text-align:right"><span class="lbl">next &rarr;</span>bench</a>

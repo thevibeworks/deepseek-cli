@@ -388,7 +388,8 @@ Honest limits:
   so old rows can be repriced when the card changes.
 - DeepSeek's repricing **is dated and encoded**: at 16:00 UTC on
   2026-08-16 billing moves to peak/off-peak on a new, higher card (peak
-  01:00–04:00 and 06:00–10:00 UTC, 2× the off-peak rate). Estimates use
+  01:00–04:00 and 06:00–10:00 UTC, 2× the off-peak rate; weekends and
+  Chinese public holidays are off-peak all day). Estimates use
   the flat card until that instant and switch on it automatically —
   never before, because applying a price before its effective date
   would be inventing data. `deepseek pricing` prints the schedule and

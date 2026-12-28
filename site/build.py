@@ -117,6 +117,27 @@ REPRICE_AT = "2026-08-16T16:00:00Z"
 WEEKEND_OFFPEAK_AT = "2026-08-22T16:00:00Z"
 WEEKDAYS = [1, 2, 3, 4, 5]
 
+
+def holidays():
+    """The Chinese public holidays that bill off-peak all day.
+
+    Read from the CLI's table, where the sources are, rather than typed
+    here. The current era's peak rows carry it as `except`: [first, last]
+    Beijing dates on which the row does not apply. The rule began after
+    the weekend era did, but the table starts at the first holiday under
+    it, so it needs no era of its own.
+    """
+    src = (ROOT.parent / "internal" / "deepseek" / "pricing.go").read_text()
+    block = re.search(r"var Holidays = \[\]\[2\]string\{\n(.*?)\n\}", src, re.S)
+    rows = re.findall(
+        r'\{"([0-9-]{10})", "([0-9-]{10})"\}, // (.+)', block.group(1) if block else "")
+    if not rows:
+        raise SystemExit("schedule: internal/deepseek/pricing.go no longer has a Holidays table")
+    return rows
+
+
+HOLIDAYS = [[first, last] for first, last, _ in holidays()]
+
 PRICE_SCHEDULE = [
     dict(label="flat", start=None, end=None, multiplier=1.0,
          effective="2026-08-02T00:00:00Z"),
@@ -129,9 +150,9 @@ PRICE_SCHEDULE = [
     dict(label="off-peak", start=None, end=None, multiplier=1.0,
          effective=WEEKEND_OFFPEAK_AT),
     dict(label="peak", start=60, end=240, multiplier=2.0, days=WEEKDAYS,
-         effective=WEEKEND_OFFPEAK_AT),
+         holidays=HOLIDAYS, effective=WEEKEND_OFFPEAK_AT),
     dict(label="peak", start=360, end=600, multiplier=2.0, days=WEEKDAYS,
-         effective=WEEKEND_OFFPEAK_AT),
+         holidays=HOLIDAYS, effective=WEEKEND_OFFPEAK_AT),
 ]
 
 
@@ -147,6 +168,9 @@ def price_schedule_json():
         end = "null" if r["end"] is None else str(r["end"])
         days = "" if r.get("days") is None else (
             ',"days":[%s]' % ",".join(str(d) for d in r["days"]))
+        if r.get("holidays"):
+            days += ',"except":[%s]' % ",".join(
+                '["%s","%s"]' % (first, last) for first, last in r["holidays"])
         rows.append(
             '{"label":%s,"start":%s,"end":%s,"multiplier":%s%s,"effective":%s}'
             % (jstr(r["label"]), start, end, repr(r["multiplier"]), days,
@@ -170,12 +194,25 @@ def price_schedule_rows():
         else:
             window = f"{_fmt_minutes(r['start'])}&ndash;{_fmt_minutes(r['end'])} UTC"
         days = "every day" if r.get("days") is None else "Mon&ndash;Fri"
+        if r.get("holidays"):
+            days += ", except Chinese public holidays"
         eff = r["effective"].replace("T", " ").replace(":00Z", " UTC")
         out.append(
             f"<tr><td>{r['label']}</td><td>{window}</td><td>{days}</td>"
             f"<td class=\"num\">{r['multiplier']:g}&times;</td>"
             f"<td>{eff}</td></tr>"
         )
+    return "\n".join(out)
+
+
+def holiday_rows(year):
+    """One year of the holiday table, as visible rows."""
+    out = []
+    for first, last, name in holidays():
+        if not first.startswith(year):
+            continue
+        dates = first if first == last else f"{first} to {last}"
+        out.append(f"<tr><td>{name}</td><td>{dates}</td></tr>")
     return "\n".join(out)
 
 
@@ -223,7 +260,8 @@ def price_now_verdict():
     weekdays_only = peak_days == {tuple(WEEKDAYS)}
     when = "UTC, Monday to Friday" if weekdays_only else "UTC, every day"
     rest = (
-        "every other hour, and the whole weekend, is off-peak"
+        "every other hour, the whole weekend and every Chinese public "
+        "holiday are off-peak"
         if weekdays_only
         else "every other hour is off-peak"
     )
@@ -1243,8 +1281,8 @@ Neither is visible unless something is counting &ndash; so this counts.</p>
 
 <h2 id="card">The rate card</h2>
 <p>USD per 1M tokens. Peak hours are 01:00&ndash;04:00 and 06:00&ndash;10:00
-UTC, Monday to Friday; every other hour, and the whole weekend, is off-peak
-at half the peak rate. The
+UTC, Monday to Friday; every other hour, the whole weekend and every Chinese
+public holiday are off-peak at half the peak rate. The
 <a href="{{root}}pricing/">pricing page</a> carries the full schedule and
 names the period you are in right now:</p>
 <div class="tablewrap">
@@ -1402,13 +1440,15 @@ PAGES.append(dict(
     slug="pricing/",
     crumb="pricing",
     title="DeepSeek API pricing: the schedule, the peak hours, and the period right now",
-    description="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends off-peak all day since 2026-08-22. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.",
-    keywords="deepseek pricing, deepseek api pricing, deepseek price increase 2026, deepseek repricing, deepseek peak hours, deepseek off-peak pricing, deepseek peak off-peak billing, deepseek api cost, deepseek v4 flash price, deepseek v4 pro price, deepseek pricing 2026-08-16, deepseek new rate card, deepseek token price, deepseek weekend off-peak, deepseek peak weekdays only, deepseek v4 flash vision exp price, deepseek flash price, deepseek v4.1 flash price, deepseek price cut 2026-09-10",
+    description="DeepSeek has billed peak/off-peak since 16:00 UTC on 2026-08-16: peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate, with weekends and Chinese public holidays off-peak all day. Since the V4.1 Flash release of 2026-09-10, deepseek-flash costs $0.003 / $0.15 / $0.60 per 1M off-peak. The full schedule, the numbers per model in both periods, the cards they replaced, and a strip that reads your clock and names the billing period you are in right now.",
+    keywords="deepseek pricing, deepseek api pricing, deepseek price increase 2026, deepseek repricing, deepseek peak hours, deepseek off-peak pricing, deepseek peak off-peak billing, deepseek api cost, deepseek v4 flash price, deepseek v4 pro price, deepseek pricing 2026-08-16, deepseek new rate card, deepseek token price, deepseek weekend off-peak, deepseek peak weekdays only, deepseek holiday pricing, deepseek chinese public holidays off-peak, deepseek v4 flash vision exp price, deepseek flash price, deepseek v4.1 flash price, deepseek price cut 2026-09-10",
     jsonld=faq([
         ("What does the DeepSeek API cost right now?",
-         "It depends on the hour and the day. Per 1M tokens (cache hit / cache miss / output): deepseek-flash is $0.003 / $0.15 / $0.60 off-peak and $0.006 / $0.30 / $1.20 peak; deepseek-v4-pro is $0.022 / $0.66 / $1.98 off-peak and $0.044 / $1.32 / $3.96 peak. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday; every other hour, and the whole weekend, is off-peak at half the peak rate. The retired names deepseek-v4-flash and deepseek-v4-flash-vision-exp are served by V4.1 Flash and bill at the deepseek-flash rates."),
+         "It depends on the hour and the day. Per 1M tokens (cache hit / cache miss / output): deepseek-flash is $0.003 / $0.15 / $0.60 off-peak and $0.006 / $0.30 / $1.20 peak; deepseek-v4-pro is $0.022 / $0.66 / $1.98 off-peak and $0.044 / $1.32 / $3.96 peak. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday; every other hour, the whole weekend and every Chinese public holiday are off-peak at half the peak rate. The retired names deepseek-v4-flash and deepseek-v4-flash-vision-exp are served by V4.1 Flash and bill at the deepseek-flash rates."),
         ("What are DeepSeek's peak hours?",
-         "01:00-04:00 and 06:00-10:00 UTC, Monday to Friday. The boundaries are defined in UTC; in Beijing time (UTC+8) they read 09:00-12:00 and 14:00-18:00. Every other hour is off-peak, at half the peak rate. Since 16:00 UTC on 2026-08-22 weekends bill off-peak all day, on the Beijing calendar, so the weekend starts at 16:00 UTC on Friday and peak is 35 hours a week rather than 49."),
+         "01:00-04:00 and 06:00-10:00 UTC, Monday to Friday. The boundaries are defined in UTC; in Beijing time (UTC+8) they read 09:00-12:00 and 14:00-18:00. Every other hour is off-peak, at half the peak rate. Since 16:00 UTC on 2026-08-22 weekends bill off-peak all day, on the Beijing calendar, so the weekend starts at 16:00 UTC on Friday and peak is 35 hours a week rather than 49. Chinese public holidays are off-peak all day too."),
+        ("Is the DeepSeek API cheaper on Chinese public holidays?",
+         "Yes. A weekday that is a public holiday in China bills off-peak for all 24 hours of the Beijing date, which starts at 16:00 UTC the day before. DeepSeek added this to the pricing page footnote in September 2026. In 2027 that covers 18 weekdays, from New Year's Day to National Day; the longest stretch is Spring Festival, off-peak from 10:00 UTC on 4 February to 01:00 UTC on 15 February."),
         ("When did DeepSeek's peak/off-peak pricing start?",
          "At 16:00 UTC on August 16, 2026, which is midnight in Beijing. Before that instant every hour billed at the flat card published 2026-08-02; from it, DeepSeek bills peak/off-peak on a new, higher card."),
         ("How much did DeepSeek raise its API prices?",
@@ -1463,6 +1503,19 @@ carries only the settled rule. It survives
 <a href="https://web.archive.org/web/20260822141620/https://api-docs.deepseek.com/quick_start/pricing/">in
 the Internet Archive</a>. If you are holding batch work for a cheap hour,
 hold it for Saturday instead.</p>
+<p id="holidays"><strong>Chinese public holidays bill off-peak all day
+too.</strong> They follow the Beijing date, like weekends. DeepSeek names no
+calendar; the strip and the CLI use the State Council's notice for
+<a href="https://www.gov.cn/zhengce/content/202611/content_7085101.htm">2027</a>,
+days off in lieu included:</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Holiday</th><th>Off-peak all day, Beijing dates</th></tr></thead>
+<tbody>
+""" + holiday_rows("2027") + """
+</tbody>
+</table>
+</div>
 
 <h2 id="after">The card</h2>
 <p>USD per 1M tokens, in force since the V4.1 Flash release of 2026-09-10.
@@ -1767,7 +1820,8 @@ a table cell into a bill &ndash; and since the repricing hit that column
 hardest, it is worth more attention now, not less.</li>
 <li><strong>Schedule what can be scheduled.</strong> The same call costs
 half as much outside 01:00&ndash;04:00 and 06:00&ndash;10:00 UTC, Monday to
-Friday &ndash; and the whole weekend is off-peak. Batch evaluation, bulk
+Friday &ndash; and the whole weekend and every Chinese public holiday are
+off-peak. Batch evaluation, bulk
 review and overnight agent runs are exactly the workloads that can move;
 <code>ds pricing</code> says which period you are in.</li>
 <li><strong>Measure successful-task cost, not per-token price.</strong> A
@@ -1809,11 +1863,11 @@ PAGES.append(dict(
         ("Is dsh the same as deepseek-cli?",
          "No. dsh (DeepSeek Harness) is DeepSeek's official agent harness: it runs an agent loop, executes tools, and manages plugins, skills and sessions. deepseek-cli is an unofficial single-binary API client: it sends one request in any of DeepSeek's four wire formats, prints the response and its estimated cost, and carries DeepSeek's API documentation offline. They are complementary, not competing: run agents with dsh, and use deepseek-cli to check a key, price a call, debug the wire formats, or query the docs."),
         ("Did DeepSeek raise its API prices?",
-         "Yes. The increase took effect at 16:00 UTC on 2026-08-16 and is live: DeepSeek now bills peak/off-peak, with peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate; every other hour, and the whole weekend since 2026-08-22, is off-peak. The flat card is gone from the official pricing page. Against it, deepseek-v4-pro peak is 3x on cache-miss input, 4.6x on output and 12x on cache-hit input; off-peak is half of each. This resolved both the undated broad price rise announced on 2026-08-06 and the undated peak-hour policy announced in June 2026."),
+         "Yes. The increase took effect at 16:00 UTC on 2026-08-16 and is live: DeepSeek now bills peak/off-peak, with peak hours 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, at twice the off-peak rate; every other hour, the whole weekend since 2026-08-22, and every Chinese public holiday since September 2026 are off-peak. The flat card is gone from the official pricing page. Against it, deepseek-v4-pro peak is 3x on cache-miss input, 4.6x on output and 12x on cache-hit input; off-peak is half of each. This resolved both the undated broad price rise announced on 2026-08-06 and the undated peak-hour policy announced in June 2026."),
         ("What are DeepSeek's current API prices?",
-         "Per 1M tokens (cache hit / cache miss / output), deepseek-flash is $0.003 / $0.15 / $0.60 off-peak and $0.006 / $0.30 / $1.20 peak, on the card in force since the V4.1 Flash release of 2026-09-10; deepseek-v4-pro, unchanged since 16:00 UTC on 2026-08-16, is $0.022 / $0.66 / $1.98 off-peak and $0.044 / $1.32 / $3.96 peak. In RMB, flash is 0.02 / 1 / 4 yuan off-peak and 0.04 / 2 / 8 yuan peak, and pro is 0.15 / 4.5 / 13.5 yuan off-peak and 0.3 / 9 / 27 yuan peak. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday; every other hour, and the whole weekend, is off-peak."),
+         "Per 1M tokens (cache hit / cache miss / output), deepseek-flash is $0.003 / $0.15 / $0.60 off-peak and $0.006 / $0.30 / $1.20 peak, on the card in force since the V4.1 Flash release of 2026-09-10; deepseek-v4-pro, unchanged since 16:00 UTC on 2026-08-16, is $0.022 / $0.66 / $1.98 off-peak and $0.044 / $1.32 / $3.96 peak. In RMB, flash is 0.02 / 1 / 4 yuan off-peak and 0.04 / 2 / 8 yuan peak, and pro is 0.15 / 4.5 / 13.5 yuan off-peak and 0.3 / 9 / 27 yuan peak. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday; every other hour, the whole weekend and every Chinese public holiday are off-peak."),
         ("Which hours are cheapest on the DeepSeek API?",
-         "Every hour outside 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, which bill at half the peak rate, and since 2026-08-22 the whole weekend, on the Beijing calendar, so the cheap window opens at 16:00 UTC on Friday. Those peak windows are 09:00-12:00 and 14:00-18:00 Beijing time, the Chinese working day, so the whole European and American working day is off-peak. Batch and agent work that can be scheduled should run off-peak; the saving is exactly 2x."),
+         "Every hour outside 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, which bill at half the peak rate, and since 2026-08-22 the whole weekend, on the Beijing calendar, so the cheap window opens at 16:00 UTC on Friday. Chinese public holidays are cheap all day as well. Those peak windows are 09:00-12:00 and 14:00-18:00 Beijing time, the Chinese working day, so the whole European and American working day is off-peak. Batch and agent work that can be scheduled should run off-peak; the saving is exactly 2x."),
         ("Where can I follow DeepSeek API changes?",
          "DeepSeek's own change log lives at api-docs.deepseek.com/updates. The deepseek CLI carries the same documentation inside the binary: `deepseek docs changelog` prints it offline, and `deepseek docs sync` refreshes the snapshot."),
     ]),
@@ -1823,6 +1877,25 @@ PAGES.append(dict(
 cost of a call. Curated from official announcements and checked against the
 live API where that is possible; the in-terminal feed is
 <code>ds docs changelog</code>.</p>
+
+<h2 id="holidays-off-peak">2026-09-29 &middot; Chinese public holidays are off-peak, all day<span class="chip warn">not in the changelog</span></h2>
+<p>A weekday that is a public holiday in China now bills at the off-peak card
+for all 24 hours. The next one is <strong>New Year's Day, Friday 1 January
+2027</strong>: off-peak runs from 10:00 UTC on Thursday 31 December to 01:00
+UTC on Monday 4 January. The longest is Spring Festival, ten and a half days
+from 10:00 UTC on 4 February.</p>
+<p>Like the <a href="#weekends-off-peak">weekend rule</a>, it arrived in the
+footnote of the <a href="{{docs}}/quick_start/pricing">Models &amp; Pricing</a>
+page and nowhere else. Our <a href="https://github.com/thevibeworks/deepseek-docs">docs
+mirror</a> has the page without it on 2026-09-18 and with it on 2026-09-29:</p>
+<blockquote><p>Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday
+through Friday, excluding Chinese public holidays. All other hours are off-peak,
+including weekends and Chinese public holidays in full.</p></blockquote>
+<p>DeepSeek does not say which calendar it bills by. We read it as the State
+Council's yearly notice, days off in lieu included; the
+<a href="{{root}}pricing/#holidays">pricing page</a> lists the dates for 2027.
+<code>ds pricing</code> and the cost estimates follow it, and calls already in
+your ledger from National Day 2026 are repriced.</p>
 
 <h2 id="flash-default">2026-09-18 &middot; deepseek-flash everywhere, and web search is gone<span class="chip warn">removed upstream</span></h2>
 <p>This project now defaults to <code>deepseek-flash</code> everywhere: the
@@ -1944,7 +2017,8 @@ and Chinese editions read the same way.</p>
 <p class="small">Cells read <strong>off-peak / peak</strong>. Peak hours are
 01:00&ndash;04:00 and 06:00&ndash;10:00 UTC, <strong>Monday to Friday</strong>
 &ndash; 09:00&ndash;12:00 and 14:00&ndash;18:00 Beijing, seven hours a
-weekday &ndash; and every other hour, plus the whole weekend, is off-peak at
+weekday &ndash; and every other hour, plus the whole weekend and every
+<a href="#holidays-off-peak">Chinese public holiday</a>, is off-peak at
 half the peak rate. <em>Peak ran seven days a week until 2026-08-22; see
 <a href="#weekends-off-peak">weekends are off-peak</a> above.</em> In RMB,
 pro is
@@ -2656,6 +2730,12 @@ def peak_days_phrase():
         "the tripwire cannot say what the copy should claim")
 
 
+def peak_excepts_holidays():
+    """Whether the current era's peak rows leave out public holidays."""
+    latest = sorted({r["effective"] for r in PRICE_SCHEDULE})[-1]
+    return any(r.get("holidays") for r in PRICE_SCHEDULE if r["effective"] == latest)
+
+
 def check_peak_claims(pages):
     """Fail the build if a rendered claim outlives the schedule.
 
@@ -2665,6 +2745,9 @@ def check_peak_claims(pages):
     them belong to the same claim.
     """
     want, accepted = peak_days_phrase()
+    needs_holidays = peak_excepts_holidays()
+    if needs_holidays:
+        want += ", except Chinese public holidays"
     spans = [
         f"{_fmt_minutes(r['start'])}&ndash;{_fmt_minutes(r['end'])}"
         for r in PRICE_SCHEDULE if r["start"] is not None
@@ -2682,7 +2765,8 @@ def check_peak_claims(pages):
             if HISTORICAL_CLAIM in flat:
                 continue
             low = flat.lower()
-            if any(a in low for a in accepted):
+            if any(a in low for a in accepted) and (
+                    not needs_holidays or "public holiday" in low):
                 continue
             head = re.search(r"<h2[^>]*>(.*?)</h2>", section, re.S)
             where = re.sub(r"<[^>]+>", "", head.group(1)) if head else "(top of page)"
