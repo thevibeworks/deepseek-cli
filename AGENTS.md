@@ -111,8 +111,8 @@ deepseek pricing --json          # the schedule and the billing period right now
 ```
 
 Pricing has been time-of-day since 2026-08-16 16:00 UTC: peak hours
-01:00–04:00 and 06:00–10:00 UTC, Monday to Friday, bill at twice the
-off-peak rate. Since 2026-09-10 flash is `deepseek-flash` (V4.1) on a
+01:00–04:00 and 06:00–10:00 UTC, Monday to Friday except Chinese public
+holidays, bill at twice the off-peak rate. Since 2026-09-10 flash is `deepseek-flash` (V4.1) on a
 lower card; the retired names `deepseek-v4-flash` and
 `deepseek-v4-flash-vision-exp` still work and bill as flash. Never
 quote a DeepSeek price without saying which period it is — `pricing`
@@ -209,7 +209,7 @@ These are computed locally, not from the API:
 
 ```
 usage --json      {"since","total":{...},"by_model":{...},"by_api":{...}}
-pricing --json    {"now_utc","now_local","now_beijing","period","multiplier","next_change","reprice_at","peak_windows_utc":[...],"peak_multiplier","current":{...},"off_peak":{...},"peak":{...},"source"}
+pricing --json    {"now_utc","now_local","now_beijing","period","multiplier","next_change","reprice_at","peak_windows_utc":[...],"peak_multiplier","holidays_through","current":{...},"off_peak":{...},"peak":{...},"source"}
 check --json      {"base_url","key_set","ok","probes":[{"name","path","ok","detail","error","ms"}]}
 session ls --json [{"name","model","turns","updated","bytes"}]
 status --json     {"base_url","ok","models":[...],"latency_ms","balance","status_page"}

@@ -59,6 +59,22 @@ var RepriceAt = time.Date(2026, time.August, 16, 16, 0, 0, 0, time.UTC)
 // and, since the V4.1 cut added a third instant, the dates too.
 var weekendOffPeakAt = time.Date(2026, time.August, 22, 16, 0, 0, 0, time.UTC)
 
+// holidays are the Chinese public holidays, off-peak all day, as first and
+// last Beijing dates. Sources and the reading of "public holidays" are with
+// the CLI's copy, internal/deepseek/pricing.go; `make price-check` keeps
+// the two the same. A holiday missing here over-charges our own budget,
+// which is the safe direction.
+var holidays = [][2]string{
+	{"2026-10-01", "2026-10-07"}, // National Day
+	{"2027-01-01", "2027-01-03"}, // New Year
+	{"2027-02-05", "2027-02-13"}, // Spring Festival
+	{"2027-04-03", "2027-04-05"}, // Qingming
+	{"2027-05-01", "2027-05-05"}, // Labour Day
+	{"2027-06-09", "2027-06-09"}, // Dragon Boat
+	{"2027-09-15", "2027-09-15"}, // Mid-Autumn
+	{"2027-10-01", "2027-10-07"}, // National Day
+}
+
 // v41At is when the Flash card dropped with the DeepSeek-V4.1-Flash
 // release of 2026-09-10; Pro's card did not move. 04:00 UTC is the instant
 // DeepSeek's release note publishes (see the CLI's copy,
@@ -112,11 +128,14 @@ const peakMultiplier = 2.0
 
 // peakWindows are the peak hours from RepriceAt on, in minutes of the UTC
 // day, end exclusive: 01:00-04:00 and 06:00-10:00 UTC. Every day until
-// weekendOffPeakAt, weekdays only after it.
+// weekendOffPeakAt, weekdays only after it, and never on a holiday.
 var peakWindows = [][2]int{{1 * 60, 4 * 60}, {6 * 60, 10 * 60}}
 
 func inPeak(t time.Time) bool {
 	if !t.Before(weekendOffPeakAt) && isBeijingWeekend(t) {
+		return false
+	}
+	if isBeijingHoliday(t) {
 		return false
 	}
 	u := t.UTC()
@@ -136,6 +155,18 @@ func isBeijingWeekend(t time.Time) bool {
 	switch t.In(beijing).Weekday() {
 	case time.Saturday, time.Sunday:
 		return true
+	}
+	return false
+}
+
+// isBeijingHoliday reports whether an instant falls on a Chinese public
+// holiday, by the date in Beijing.
+func isBeijingHoliday(t time.Time) bool {
+	day := t.In(beijing).Format(time.DateOnly)
+	for _, h := range holidays {
+		if day >= h[0] && day <= h[1] {
+			return true
+		}
 	}
 	return false
 }

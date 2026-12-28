@@ -49,14 +49,26 @@ const schedule = JSON.parse(m[1]);
 // peak 01:00-04:00 and 06:00-10:00 UTC at twice the off-peak rate.
 // Then, from 16:00 UTC 2026-08-22 (00:00 Beijing, Sun 23 Aug), peak is
 // restricted to Beijing weekdays and weekends bill off-peak all day.
+// Chinese public holidays, seen on the page from 2026-09-29, come off
+// those peak rows too: State Council notices for 2026 and 2027.
+const holidays = [
+  ['2026-10-01', '2026-10-07'],
+  ['2027-01-01', '2027-01-03'],
+  ['2027-02-05', '2027-02-13'],
+  ['2027-04-03', '2027-04-05'],
+  ['2027-05-01', '2027-05-05'],
+  ['2027-06-09', '2027-06-09'],
+  ['2027-09-15', '2027-09-15'],
+  ['2027-10-01', '2027-10-07'],
+];
 const truth = [
   { label: 'flat', start: null, end: null, multiplier: 1, effective: '2026-08-02T00:00:00Z' },
   { label: 'off-peak', start: null, end: null, multiplier: 1, effective: '2026-08-16T16:00:00Z' },
   { label: 'peak', start: 60, end: 240, multiplier: 2, effective: '2026-08-16T16:00:00Z' },
   { label: 'peak', start: 360, end: 600, multiplier: 2, effective: '2026-08-16T16:00:00Z' },
   { label: 'off-peak', start: null, end: null, multiplier: 1, effective: '2026-08-22T16:00:00Z' },
-  { label: 'peak', start: 60, end: 240, multiplier: 2, days: [1, 2, 3, 4, 5], effective: '2026-08-22T16:00:00Z' },
-  { label: 'peak', start: 360, end: 600, multiplier: 2, days: [1, 2, 3, 4, 5], effective: '2026-08-22T16:00:00Z' },
+  { label: 'peak', start: 60, end: 240, multiplier: 2, days: [1, 2, 3, 4, 5], except: holidays, effective: '2026-08-22T16:00:00Z' },
+  { label: 'peak', start: 360, end: 600, multiplier: 2, days: [1, 2, 3, 4, 5], except: holidays, effective: '2026-08-22T16:00:00Z' },
 ];
 check('the embedded schedule is the upstream ground truth',
   JSON.stringify(schedule) === JSON.stringify(truth),
@@ -178,6 +190,28 @@ check('from Friday night the next peak is Monday, not Saturday',
   nextAt(at(2026, 8, 28, 23, 0)) === '2026-08-31T01:00:00.000Z');
 check('from Saturday the next peak is still Monday',
   nextAt(at(2026, 8, 29, 12, 0)) === '2026-08-31T01:00:00.000Z');
+
+// ---------------------------------------------------------------------
+// Chinese public holidays, off-peak all day on the Beijing date.
+
+check('the Thursday before New Year bills peak in a window',
+  label(at(2026, 12, 31, 2, 0)) === 'peak');
+check('New Year\'s Day, a Friday, bills off-peak in the same window',
+  label(at(2027, 1, 1, 2, 0)) === 'off-peak');
+check('the Monday after it bills peak again',
+  label(at(2027, 1, 4, 2, 0)) === 'peak');
+check('National Day 2026 billed off-peak',
+  label(at(2026, 10, 1, 2, 0)) === 'off-peak');
+check('31 December 15:30 UTC is not yet the holiday in Beijing',
+  P.onDay({ except: holidays }, at(2026, 12, 31, 15, 30)) === true);
+check('31 December 16:30 UTC is already the holiday in Beijing',
+  P.onDay({ except: holidays }, at(2026, 12, 31, 16, 30)) === false);
+check('from New Year\'s Eve the next peak is Monday',
+  nextAt(at(2026, 12, 31, 12, 0)) === '2027-01-04T01:00:00.000Z');
+check('Spring Festival, the longest run, still finds the next peak',
+  nextAt(at(2027, 2, 4, 10, 0)) === '2027-02-15T01:00:00.000Z');
+check('the page lists the holidays it applies',
+  page.includes('<td>Spring Festival</td><td>2027-02-05 to 2027-02-13</td>'));
 
 // ---------------------------------------------------------------------
 // The strip's sentence, at instants on both sides of the flip.

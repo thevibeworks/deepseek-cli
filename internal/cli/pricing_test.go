@@ -112,3 +112,17 @@ func TestPricingJSONAgreesWithTheCostEstimator(t *testing.T) {
 		}
 	}
 }
+
+func TestPricingOnAHoliday(t *testing.T) {
+	now := time.Date(2027, 1, 1, 2, 30, 0, 0, time.UTC) // Friday, in a peak window
+	res := pricingAt(now)
+	if res.Period != "off-peak" || res.NextChange != "2027-01-04T01:00:00Z" {
+		t.Errorf("New Year's Day: %s until %s, want off-peak until Monday 01:00 UTC", res.Period, res.NextChange)
+	}
+	if res.HolidaysThrough != deepseek.HolidaysThrough {
+		t.Errorf("holidays_through = %q", res.HolidaysThrough)
+	}
+	if text := formatPricing(now); !strings.Contains(text, "Chinese public holidays") {
+		t.Errorf("text output does not name the holiday rule:\n%s", text)
+	}
+}

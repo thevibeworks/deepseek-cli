@@ -414,3 +414,80 @@ func mustJSON(t *testing.T, s string, v any) {
 		t.Fatalf("fixture does not parse: %v", err)
 	}
 }
+
+func TestChineseHolidaysBillOffPeakAllDay(t *testing.T) {
+	// 02:00 UTC is inside the first peak window on every one of these.
+	cases := []struct {
+		day  time.Time
+		want string
+		why  string
+	}{
+		{time.Date(2026, 9, 30, 2, 0, 0, 0, time.UTC), "peak", "Wednesday before National Day"},
+		{time.Date(2026, 10, 1, 2, 0, 0, 0, time.UTC), "off-peak", "National Day 2026, Thursday"},
+		{time.Date(2026, 10, 7, 2, 0, 0, 0, time.UTC), "off-peak", "its last day off, Wednesday"},
+		{time.Date(2026, 10, 8, 2, 0, 0, 0, time.UTC), "peak", "Thursday after it"},
+		{time.Date(2026, 12, 31, 2, 0, 0, 0, time.UTC), "peak", "New Year's Eve, Thursday"},
+		{time.Date(2027, 1, 1, 2, 0, 0, 0, time.UTC), "off-peak", "New Year's Day, Friday"},
+		{time.Date(2027, 1, 4, 2, 0, 0, 0, time.UTC), "peak", "Monday after it"},
+		{time.Date(2027, 2, 10, 2, 0, 0, 0, time.UTC), "off-peak", "Spring Festival, Wednesday"},
+		// The notice makes this Sunday a working day. Peak is Monday to
+		// Friday, so it still bills off-peak.
+		{time.Date(2027, 1, 31, 2, 0, 0, 0, time.UTC), "off-peak", "a working Sunday"},
+	}
+	for _, c := range cases {
+		if got := PeriodAt(c.day); got.Label != c.want {
+			t.Errorf("%s %v: got %q, want %q", c.why, c.day, got.Label, c.want)
+		}
+	}
+}
+
+func TestHolidayTurnsOverOnTheVendorClock(t *testing.T) {
+	// As with weekends, no billed instant tells a UTC date from a Beijing
+	// one, so the shift is pinned directly.
+	eve := time.Date(2026, 12, 31, 16, 0, 0, 0, time.UTC)
+	if !isBeijingHoliday(eve) {
+		t.Error("31 December 16:00 UTC is already New Year's Day in Beijing")
+	}
+	if isBeijingHoliday(eve.Add(-time.Minute)) {
+		t.Error("31 December 15:59 UTC is still 31 December in Beijing")
+	}
+}
+
+func TestHolidayTableIsWellFormed(t *testing.T) {
+	// The dates are compared as strings, so a typo would not fail; it
+	// would quietly match nothing.
+	last := ""
+	for _, h := range Holidays {
+		for _, day := range h {
+			if _, err := time.Parse(time.DateOnly, day); err != nil {
+				t.Errorf("%v: %v", h, err)
+			}
+		}
+		if h[0] > h[1] || h[0] <= last {
+			t.Errorf("%v is out of order after %q", h, last)
+		}
+		last = h[1]
+	}
+	if last > HolidaysThrough {
+		t.Errorf("HolidaysThrough is %s, but the table runs to %s", HolidaysThrough, last)
+	}
+}
+
+func TestNextChangeIsRightForEveryHourOfTheHolidayTable(t *testing.T) {
+	// Spring Festival is the longest run of one period in the schedule,
+	// longer than the eight days NextChange used to look ahead.
+	festival := time.Date(2027, 2, 4, 10, 0, 0, 0, time.UTC)
+	if got, want := NextChange(festival), time.Date(2027, 2, 15, 1, 0, 0, 0, time.UTC); !got.Equal(want) {
+		t.Errorf("NextChange(%v) = %v, want %v", festival, got, want)
+	}
+	end := time.Date(2027, 12, 31, 0, 0, 0, 0, time.UTC)
+	for at := time.Date(2026, 9, 29, 0, 0, 0, 0, time.UTC); at.Before(end); at = at.Add(time.Hour) {
+		next := NextChange(at)
+		if a, b := PeriodAt(at).Label, PeriodAt(next).Label; a == b {
+			t.Fatalf("NextChange(%v) = %v, but both are %s", at, next, a)
+		}
+		if before := next.Add(-time.Minute); PeriodAt(before).Label != PeriodAt(at).Label {
+			t.Fatalf("NextChange(%v) = %v, but the period had already changed", at, next)
+		}
+	}
+}

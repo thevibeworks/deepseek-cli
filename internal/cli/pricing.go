@@ -38,6 +38,10 @@ type pricingResult struct {
 	PeakWindowsUTC []string `json:"peak_windows_utc"`
 	PeakMultiplier float64  `json:"peak_multiplier"`
 
+	// HolidaysThrough is the last Beijing date whose Chinese public
+	// holidays this build knows; they bill off-peak all day.
+	HolidaysThrough string `json:"holidays_through"`
+
 	// Current is the card in effect at now_utc; OffPeak and Peak are the
 	// full time-of-day card in force since card_since (before reprice_at,
 	// the dated card that is coming).
@@ -59,7 +63,9 @@ Billing has been peak/off-peak since 16:00 UTC on 2026-08-16 (before
 it, every hour billed at the flat card of 2026-08-02): peak hours
 01:00-04:00 and 06:00-10:00 UTC on weekdays, at twice the off-peak rate.
 Since 2026-08-22 weekends bill off-peak all day, on the Beijing
-calendar, so peak is 35 hours a week rather than 49. Since the V4.1
+calendar, so peak is 35 hours a week rather than 49. Chinese public
+holidays bill off-peak all day too; this build knows them through
+` + deepseek.HolidaysThrough + `. Since the V4.1
 Flash release of 2026-09-10 the Flash card is lower; Pro's is unchanged.
 The retired names deepseek-v4-flash and deepseek-v4-flash-vision-exp
 bill as deepseek-flash.
@@ -88,10 +94,13 @@ func pricingAt(now time.Time) *pricingResult {
 		RepriceAt:      deepseek.RepriceAt.Format(time.RFC3339),
 		CardSince:      deepseek.CardSince(fullCardAt(now)).Format(time.RFC3339),
 		PeakMultiplier: deepseek.PeakMultiplier,
-		Current:        map[string]pricingPrice{},
-		OffPeak:        map[string]pricingPrice{},
-		Peak:           map[string]pricingPrice{},
-		Source:         "https://api-docs.deepseek.com/quick_start/pricing",
+
+		HolidaysThrough: deepseek.HolidaysThrough,
+
+		Current: map[string]pricingPrice{},
+		OffPeak: map[string]pricingPrice{},
+		Peak:    map[string]pricingPrice{},
+		Source:  "https://api-docs.deepseek.com/quick_start/pricing",
 	}
 	for _, w := range deepseek.PeakWindows {
 		res.PeakWindowsUTC = append(res.PeakWindowsUTC,
@@ -153,10 +162,10 @@ func formatPricing(now time.Time) string {
 	}
 	since := deepseek.CardSince(fullCardAt(now)).Format("2006-01-02 15:04 UTC")
 	if now.Before(deepseek.RepriceAt) {
-		fmt.Fprintf(&b, "\nfrom %s — peak hours %s UTC, Mon-Fri; all other hours, and all weekend, off-peak at half of peak:\n",
+		fmt.Fprintf(&b, "\nfrom %s — peak hours %s UTC, Mon-Fri; all other hours, weekends and Chinese public holidays off-peak at half of peak:\n",
 			since, strings.Join(windows, " and "))
 	} else {
-		fmt.Fprintf(&b, "\nthe full card, since %s — peak hours %s UTC, Mon-Fri; all other hours, and all weekend, off-peak at half of peak:\n",
+		fmt.Fprintf(&b, "\nthe full card, since %s — peak hours %s UTC, Mon-Fri; all other hours, weekends and Chinese public holidays off-peak at half of peak:\n",
 			since, strings.Join(windows, " and "))
 	}
 	w = tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
@@ -173,6 +182,7 @@ func formatPricing(now time.Time) string {
 	w.Flush()
 
 	fmt.Fprintf(&b, "\nthe retired names %s and %s bill as %s.", deepseek.ModelFlashV4, deepseek.ModelFlashVision, deepseek.ModelFlash)
+	fmt.Fprintf(&b, "\nChinese public holidays are known through %s; a later one is estimated as a weekday.", deepseek.HolidaysThrough)
 	fmt.Fprint(&b, "\ncost estimates switch cards on the effective instant automatically.\nupstream copy, offline: deepseek docs show quick_start/pricing")
 	return b.String()
 }
